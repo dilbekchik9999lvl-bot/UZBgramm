@@ -1,0 +1,32 @@
+<resources>
+    <string name="app_name">UZBgram</string>
+    <string name="tagline">Tezkor, maxfiy va aqlli messenjer</string>
+    <string name="sign_in_google">Google orqali kirish</string>
+    <string name="sign_out">Chiqish</string>
+    <string name="nav_chats">Chatlar</string>
+    <string name="nav_contacts">Foydalanuvchilar</string>
+    <string name="nav_settings">Sozlamalar</string>
+    <string name="ghost_mode_title">Arvoh rejimi</string>
+    <string name="ghost_mode_desc">Xabarlarni o\'qiysiz, lekin yuboruvchiga o\'qilganlik belgisi ko\'rinmaydi</string>
+    <string name="ghost_mode_active_banner">Arvoh rejimi yoqilgan — o\'qilganlik belgisi yashirin</string>
+    <string name="ai_auto_title">AI avtomatik javob</string>
+    <string name="ai_auto_desc">Ilovada bo\'lmaganingizda AI chatlarga avtomatik javob yozadi</string>
+    <string name="away_mode_title">Ilovada emasman (Bandman)</string>
+    <string name="away_mode_desc">Yoqilganda yangi kiruvchi xabarlarga AI javob qaytaradi</string>
+    <string name="badge_section_title">Profil belgisi (Galichka)</string>
+    <string name="badge_section_desc">Obunasiz va mutlaqo bepul — istalgan belgini tanlang</string>
+    <string name="search_chats_hint">Chatlarni qidirish...</string>
+    <string name="search_users_hint">Ism yoki @username bo\'yicha qidirish...</string>
+    <string name="message_input_hint">Xabar yozing...</string>
+    <string name="send_message">Yuborish</string>
+    <string name="back">Orqaga</string>
+    <string name="simulate_incoming">Kiruvchi xabar simulyatsiyasi</string>
+    <string name="block_user">Bloklash</string>
+    <string name="unblock_user">Blokdan chiqarish</string>
+    <string name="blocked_by_you">Siz bu foydalanuvchini bloklagansiz. Xabar yozish uchun blokdan chiqaring.</string>
+    <string name="blocked_by_peer">Siz bu foydalanuvchi tomonidan bloklangansiz. Xabar yuborib bo\'lmaydi.</string>
+    <string name="save_profile">Saqlash</string>
+    <string name="empty_chats_title">Hozircha chatlar yo\'q</string>
+    <string name="empty_chats_desc">Foydalanuvchilar bo\'limidan do\'stlaringizni toping yoki AI yordamchisi bilan suhbatlashing.</string>
+    <string name="ai_auto_badge">AI Avto-javob</string>
+</resources>

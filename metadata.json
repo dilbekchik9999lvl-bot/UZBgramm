@@ -1,0 +1,6 @@
+{
+  "name": "UZBgram",
+  "description": "Tezkor messenjer ilovasi: maxfiy o'qish rejimi, AI yordamchisi va profil belgilari.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

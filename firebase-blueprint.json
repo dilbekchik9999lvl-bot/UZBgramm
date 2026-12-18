@@ -1,0 +1,273 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user profile, privacy settings, free profile badge choice, and AI auto-reply configuration.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated user UID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name."
+        },
+        "username": {
+          "type": "string",
+          "description": "Unique-style handle without @."
+        },
+        "bio": {
+          "type": "string",
+          "description": "Short user bio."
+        },
+        "badgeType": {
+          "type": "string",
+          "enum": ["NONE", "CHECK", "STAR", "SHIELD", "BOLT", "SPARKLE"],
+          "description": "Free customizable profile badge."
+        },
+        "ghostModeEnabled": {
+          "type": "boolean",
+          "description": "When true, reading incoming messages does not emit read receipts."
+        },
+        "aiAutoReplyEnabled": {
+          "type": "boolean",
+          "description": "When true and awayModeEnabled is true, Gemini replies automatically."
+        },
+        "awayModeEnabled": {
+          "type": "boolean",
+          "description": "Marks the user as currently away from the app."
+        },
+        "aiTone": {
+          "type": "string",
+          "enum": ["FRIENDLY", "FORMAL", "BRIEF"],
+          "description": "Preferred tone for AI auto-replies."
+        },
+        "aiPersonaPrompt": {
+          "type": "string",
+          "description": "Custom instructions for AI auto-replies."
+        },
+        "discoverable": {
+          "type": "boolean",
+          "description": "Whether the user appears in the UZBgram directory."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "username",
+        "bio",
+        "badgeType",
+        "ghostModeEnabled",
+        "aiAutoReplyEnabled",
+        "awayModeEnabled",
+        "aiTone",
+        "aiPersonaPrompt",
+        "discoverable",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DirectoryProfile": {
+      "title": "DirectoryProfile",
+      "description": "Non-PII public chat directory card for discovering UZBgram users.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string"
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "username": {
+          "type": "string"
+        },
+        "bio": {
+          "type": "string"
+        },
+        "badgeType": {
+          "type": "string",
+          "enum": ["NONE", "CHECK", "STAR", "SHIELD", "BOLT", "SPARKLE"]
+        },
+        "awayModeEnabled": {
+          "type": "boolean"
+        },
+        "aiAutoReplyEnabled": {
+          "type": "boolean"
+        },
+        "discoverable": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "username",
+        "bio",
+        "badgeType",
+        "awayModeEnabled",
+        "aiAutoReplyEnabled",
+        "discoverable",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatThread": {
+      "title": "ChatThread",
+      "description": "Direct user-to-user chat, AI Assistant chat, or interactive Demo Friend chat.",
+      "type": "object",
+      "properties": {
+        "memberUids": {
+          "type": "array"
+        },
+        "chatType": {
+          "type": "string",
+          "enum": ["DIRECT", "AI_ASSISTANT", "DEMO_FRIEND"]
+        },
+        "title": {
+          "type": "string"
+        },
+        "peerUid": {
+          "type": "string"
+        },
+        "lastMessageText": {
+          "type": "string"
+        },
+        "lastMessageSenderId": {
+          "type": "string"
+        },
+        "lastMessageIsAi": {
+          "type": "boolean"
+        },
+        "lastMessageReadByUids": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "memberUids",
+        "chatType",
+        "title",
+        "peerUid",
+        "lastMessageText",
+        "lastMessageSenderId",
+        "lastMessageIsAi",
+        "lastMessageReadByUids",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatBlock": {
+      "title": "ChatBlock",
+      "description": "Per-user block record restricting messaging in a chat.",
+      "type": "object",
+      "properties": {
+        "blockerUid": {
+          "type": "string"
+        },
+        "blockedUid": {
+          "type": "string"
+        },
+        "memberUids": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["blockerUid", "blockedUid", "memberUids", "createdAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual message inside a chat thread.",
+      "type": "object",
+      "properties": {
+        "chatId": {
+          "type": "string"
+        },
+        "senderId": {
+          "type": "string"
+        },
+        "senderType": {
+          "type": "string",
+          "enum": ["USER", "AI_AUTO", "AI_ASSISTANT", "DEMO_PEER"]
+        },
+        "memberUids": {
+          "type": "array"
+        },
+        "text": {
+          "type": "string"
+        },
+        "readByUids": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "chatId",
+        "senderId",
+        "senderType",
+        "memberUids",
+        "text",
+        "readByUids",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only private user profile and settings."
+    },
+    "/directory/{userId}": {
+      "schema": { "$ref": "#/entities/DirectoryProfile" },
+      "description": "Public non-PII user directory cards for chat discovery."
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/ChatThread" },
+      "description": "Chat threads scoped to memberUids."
+    },
+    "/chats/{chatId}/blocks/{blockerUid}": {
+      "schema": { "$ref": "#/entities/ChatBlock" },
+      "description": "Block records enforcing user blocking."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages within a chat thread with denormalized memberUids."
+    }
+  }
+}

@@ -1,0 +1,297 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 200 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidBadge(badge) {
+      return badge is string && badge in ['NONE', 'CHECK', 'STAR', 'SHIELD', 'BOLT', 'SPARKLE'];
+    }
+
+    function isValidTone(tone) {
+      return tone is string && tone in ['FRIENDLY', 'FORMAL', 'BRIEF'];
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 50 &&
+             data.username is string && data.username.size() >= 3 && data.username.size() <= 24 &&
+             data.bio is string && data.bio.size() <= 160 &&
+             isValidBadge(data.badgeType) &&
+             data.ghostModeEnabled is bool &&
+             data.aiAutoReplyEnabled is bool &&
+             data.awayModeEnabled is bool &&
+             isValidTone(data.aiTone) &&
+             data.aiPersonaPrompt is string && data.aiPersonaPrompt.size() <= 240 &&
+             data.discoverable is bool;
+    }
+
+    function isValidDirectoryProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 50 &&
+             data.username is string && data.username.size() >= 3 && data.username.size() <= 24 &&
+             data.bio is string && data.bio.size() <= 160 &&
+             isValidBadge(data.badgeType) &&
+             data.awayModeEnabled is bool &&
+             data.aiAutoReplyEnabled is bool &&
+             data.discoverable is bool;
+    }
+
+    function isValidChat(data) {
+      return data.memberUids is list &&
+             data.memberUids.size() >= 1 &&
+             data.memberUids.size() <= 2 &&
+             data.memberUids[0] is string &&
+             data.chatType is string && data.chatType in ['DIRECT', 'AI_ASSISTANT', 'DEMO_FRIEND'] &&
+             data.title is string && data.title.size() <= 60 &&
+             data.peerUid is string && data.peerUid.size() <= 128 &&
+             data.lastMessageText is string && data.lastMessageText.size() <= 300 &&
+             data.lastMessageSenderId is string && data.lastMessageSenderId.size() <= 128 &&
+             data.lastMessageIsAi is bool &&
+             data.lastMessageReadByUids is list &&
+             data.lastMessageReadByUids.size() <= 2 &&
+             (data.lastMessageReadByUids.size() == 0 || data.lastMessageReadByUids[0] is string);
+    }
+
+    function isValidBlock(data) {
+      return data.blockerUid is string && data.blockerUid.size() >= 1 && data.blockerUid.size() <= 128 &&
+             data.blockedUid is string && data.blockedUid.size() >= 1 && data.blockedUid.size() <= 128 &&
+             data.memberUids is list &&
+             data.memberUids.size() >= 1 &&
+             data.memberUids.size() <= 2 &&
+             data.memberUids[0] is string;
+    }
+
+    function isValidMessage(data) {
+      return data.chatId is string && data.chatId.size() >= 1 && data.chatId.size() <= 200 &&
+             data.senderId is string && data.senderId.size() >= 1 && data.senderId.size() <= 128 &&
+             data.senderType is string && data.senderType in ['USER', 'AI_AUTO', 'AI_ASSISTANT', 'DEMO_PEER'] &&
+             data.memberUids is list &&
+             data.memberUids.size() >= 1 &&
+             data.memberUids.size() <= 2 &&
+             data.memberUids[0] is string &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 2000 &&
+             data.readByUids is list &&
+             data.readByUids.size() <= 2 &&
+             (data.readByUids.size() == 0 || data.readByUids[0] is string);
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'username', 'bio', 'badgeType',
+                         'ghostModeEnabled', 'aiAutoReplyEnabled', 'awayModeEnabled',
+                         'aiTone', 'aiPersonaPrompt', 'discoverable', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'username', 'bio', 'badgeType',
+                         'ghostModeEnabled', 'aiAutoReplyEnabled', 'awayModeEnabled',
+                         'aiTone', 'aiPersonaPrompt', 'discoverable', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'username', 'bio', 'badgeType',
+                         'ghostModeEnabled', 'aiAutoReplyEnabled', 'awayModeEnabled',
+                         'aiTone', 'aiPersonaPrompt', 'discoverable', 'updatedAt'
+                       ]);
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    match /directory/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn() && resource.data.discoverable == true;
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'username', 'bio', 'badgeType',
+                         'awayModeEnabled', 'aiAutoReplyEnabled', 'discoverable', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'username', 'bio', 'badgeType',
+                         'awayModeEnabled', 'aiAutoReplyEnabled', 'discoverable', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidDirectoryProfile(incoming()) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidDirectoryProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'username', 'bio', 'badgeType',
+                         'awayModeEnabled', 'aiAutoReplyEnabled', 'discoverable', 'updatedAt'
+                       ]);
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    match /chats/{chatId} {
+      allow get: if isSignedIn() && isValidId(chatId) && (
+        (resource != null && request.auth.uid in existing().memberUids) ||
+        (resource == null && (
+          chatId == 'ai_' + request.auth.uid ||
+          chatId == 'demo_' + request.auth.uid ||
+          chatId.matches('^direct_' + request.auth.uid + '_.*') ||
+          chatId.matches('^direct_.*_' + request.auth.uid + '$')
+        ))
+      );
+      allow list: if isSignedIn() && request.auth.uid in resource.data.memberUids;
+      allow create: if isSignedIn() &&
+                       isValidId(chatId) &&
+                       incoming().keys().hasAll([
+                         'memberUids', 'chatType', 'title', 'peerUid', 'lastMessageText',
+                         'lastMessageSenderId', 'lastMessageIsAi', 'lastMessageReadByUids',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'memberUids', 'chatType', 'title', 'peerUid', 'lastMessageText',
+                         'lastMessageSenderId', 'lastMessageIsAi', 'lastMessageReadByUids',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidChat(incoming()) &&
+                       request.auth.uid in incoming().memberUids &&
+                       (
+                         (incoming().chatType == 'DIRECT' &&
+                           incoming().memberUids.size() == 2 &&
+                           incoming().memberUids[0] != incoming().memberUids[1] &&
+                           incoming().peerUid in incoming().memberUids) ||
+                         (incoming().chatType in ['AI_ASSISTANT', 'DEMO_FRIEND'] &&
+                           incoming().memberUids.size() == 1)
+                       ) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+      allow update: if isSignedIn() &&
+                       isValidId(chatId) &&
+                       request.auth.uid in existing().memberUids &&
+                       isValidChat(incoming()) &&
+                       incoming().memberUids == existing().memberUids &&
+                       incoming().chatType == existing().chatType &&
+                       incoming().peerUid == existing().peerUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'lastMessageText', 'lastMessageSenderId',
+                         'lastMessageIsAi', 'lastMessageReadByUids', 'updatedAt'
+                       ]);
+      allow delete: if isSignedIn() && isValidId(chatId) && request.auth.uid in existing().memberUids;
+
+      match /blocks/{blockerUid} {
+        allow get: if isSignedIn() &&
+                      isValidId(chatId) &&
+                      isValidId(blockerUid) &&
+                      exists(/databases/$(database)/documents/chats/$(chatId)) &&
+                      request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.memberUids;
+        allow list: if isSignedIn() && request.auth.uid in resource.data.memberUids;
+        allow create: if isSignedIn() &&
+                         isValidId(chatId) &&
+                         isValidId(blockerUid) &&
+                         request.auth.uid == blockerUid &&
+                         incoming().keys().hasAll(['blockerUid', 'blockedUid', 'memberUids', 'createdAt']) &&
+                         incoming().keys().hasOnly(['blockerUid', 'blockedUid', 'memberUids', 'createdAt']) &&
+                         isValidBlock(incoming()) &&
+                         incoming().blockerUid == request.auth.uid &&
+                         request.auth.uid in incoming().memberUids &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         exists(/databases/$(database)/documents/chats/$(chatId)) &&
+                         request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.memberUids &&
+                         incoming().memberUids == get(/databases/$(database)/documents/chats/$(chatId)).data.memberUids;
+        allow update: if false;
+        allow delete: if isSignedIn() &&
+                         isValidId(chatId) &&
+                         isValidId(blockerUid) &&
+                         request.auth.uid == blockerUid;
+      }
+
+      match /messages/{messageId} {
+        allow get: if isSignedIn() &&
+                      isValidId(chatId) &&
+                      isValidId(messageId) &&
+                      request.auth.uid in existing().memberUids;
+        allow list: if isSignedIn() && request.auth.uid in resource.data.memberUids;
+        allow create: if isSignedIn() &&
+                         isValidId(chatId) &&
+                         isValidId(messageId) &&
+                         incoming().keys().hasAll([
+                           'chatId', 'senderId', 'senderType', 'memberUids',
+                           'text', 'readByUids', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'chatId', 'senderId', 'senderType', 'memberUids',
+                           'text', 'readByUids', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidMessage(incoming()) &&
+                         incoming().chatId == chatId &&
+                         request.auth.uid in incoming().memberUids &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         exists(/databases/$(database)/documents/chats/$(chatId)) &&
+                         request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.memberUids &&
+                         incoming().memberUids == get(/databases/$(database)/documents/chats/$(chatId)).data.memberUids &&
+                         !exists(/databases/$(database)/documents/chats/$(chatId)/blocks/$(get(/databases/$(database)/documents/chats/$(chatId)).data.memberUids[0])) &&
+                         (get(/databases/$(database)/documents/chats/$(chatId)).data.memberUids.size() < 2 ||
+                          !exists(/databases/$(database)/documents/chats/$(chatId)/blocks/$(get(/databases/$(database)/documents/chats/$(chatId)).data.memberUids[1]))) &&
+                         (
+                           (get(/databases/$(database)/documents/chats/$(chatId)).data.chatType == 'DIRECT' &&
+                             incoming().senderId == request.auth.uid &&
+                             incoming().senderType in ['USER', 'AI_AUTO']) ||
+                           (get(/databases/$(database)/documents/chats/$(chatId)).data.chatType in ['AI_ASSISTANT', 'DEMO_FRIEND'] &&
+                             incoming().memberUids.size() == 1 &&
+                             (incoming().senderId == request.auth.uid || incoming().senderId in ['ai_assistant', 'demo_friend']))
+                         );
+        allow update: if isSignedIn() &&
+                         isValidId(chatId) &&
+                         isValidId(messageId) &&
+                         request.auth.uid in existing().memberUids &&
+                         isValidMessage(incoming()) &&
+                         incoming().chatId == existing().chatId &&
+                         incoming().senderId == existing().senderId &&
+                         incoming().senderType == existing().senderType &&
+                         incoming().memberUids == existing().memberUids &&
+                         incoming().text == existing().text &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['readByUids', 'updatedAt']);
+        allow delete: if isSignedIn() &&
+                         isValidId(chatId) &&
+                         isValidId(messageId) &&
+                         request.auth.uid in existing().memberUids &&
+                         (existing().senderId == request.auth.uid || existing().memberUids.size() == 1);
+      }
+    }
+  }
+}
